@@ -43,6 +43,7 @@ jobs:
       - name: Audit the formula as committed
         run: |
           brew tap-new --no-git ci/local
+          brew trust --tap ci/local
           tap=$(brew --repository ci/local)
           cp Formula/zkit.rb "$tap/Formula/zkit.rb"
           brew audit --strict ci/local/zkit
