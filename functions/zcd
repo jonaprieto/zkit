@@ -1,14 +1,21 @@
-# zcd N
+# zcd N | zcd NAME
 #
 # cd into the directory numbered by the last zls in this shell.
 # Anything else (no args, a non-number, -, --, -N, ..) goes to
 # builtin cd unchanged, so aliasing cd to zcd is safe; `zcd --
 # 3` enters a directory literally named 3. The cd itself runs
 # with the caller's options (autopushd, pushdminus, ...).
+#
+# When a single NAME (no slash, no leading -) is not something
+# builtin cd can enter, zcd looks it up with _zkit_find: a
+# folder or file of that name nearby or in a recent folder.
 
-local d
+local d search
 () {
   emulate -L zsh
+  if [[ $# == 1 && -n $1 && $1 != (-*|*/*|<->) && ! -e $1 ]]; then
+    search=1
+  fi
   [[ $# == 1 && $1 == <-> ]] || return 0
   _zkit_nums $1
   d=$_zkit_paths[$1]
@@ -23,6 +30,10 @@ local d
 } "$@" || return
 
 if [[ -n $d ]]; then
+  builtin cd -- $d
+elif [[ -n $search ]]; then
+  builtin cd -- $1 2>/dev/null && return
+  d=$(_zkit_find $1) || return
   builtin cd -- $d
 else
   builtin cd "$@"

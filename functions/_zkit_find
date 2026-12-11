@@ -1,0 +1,55 @@
+# _zkit_find NAME: print the folder zcd should enter for NAME.
+# Looks for folders and files named NAME (case ignored) among
+# recent folders (zoxide, if installed), under $PWD (3 levels)
+# and inside recent folders (2 levels); a file stands for the
+# folder that holds it. Exact names win; with none, names that
+# contain NAME count. One match is printed; several go to fzf.
+
+emulate -L zsh
+setopt extendedglob
+local q=$1 p mode fd=${commands[fd]:-$commands[fdfind]}
+local -a recent rec out hits pat
+whence zoxide >/dev/null && recent=(${(f)"$(zoxide query -l 2>/dev/null)"})
+recent=(${^recent}(N/))
+recent=(${recent:#${(b)PWD}})
+
+for mode in exact part; do
+  if [[ $mode == exact ]]; then
+    rec=(${(M)recent:#(#i)*/${(b)q}})
+    pat=(--glob -- $q)
+  else
+    rec=(${(M)recent:#(#i)*/[^/]#${(b)q}[^/]#})
+    pat=(--fixed-strings -- $q)
+  fi
+  out=()
+  if [[ -n $fd ]]; then
+    local -a fdo=(--absolute-path --hidden --exclude .git --ignore-case --color never)
+    out=(${(fo)"$($fd $fdo --max-depth 3 $pat $PWD 2>/dev/null)"})
+    (( $#recent )) &&
+      out+=(${(fo)"$($fd $fdo --max-depth 2 $pat $recent 2>/dev/null)"})
+  fi
+  hits=($rec)
+  for p in $out; do
+    p=${p%/}
+    [[ -d $p ]] || p=${p:h}
+    hits+=($p)
+  done
+  typeset -U hits
+  hits=(${hits:#${(b)PWD}})
+  (( $#hits )) && break
+done
+
+case $#hits in
+  0) print -u2 -r -- "zcd: nothing named $q here or in recent folders"
+     return 1 ;;
+  1) print -r -- $hits[1] ;;
+  *) if whence fzf >/dev/null; then
+       p=$(print -rl -- $hits | fzf --height=40% --reverse --prompt="zcd $q> ")
+       [[ -n $p ]] || return 1
+       print -r -- $p
+     else
+       print -u2 -r -- "zcd: $q is ambiguous:"
+       print -u2 -rl -- $hits
+       return 1
+     fi ;;
+esac

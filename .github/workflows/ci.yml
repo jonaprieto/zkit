@@ -14,13 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install zsh and eza
+      - name: Install zsh, eza and fd
         run: |
           if [ "$RUNNER_OS" = macOS ]; then
-            brew install eza
+            brew install eza fd
           else
             sudo apt-get update -q
-            sudo apt-get install -yq zsh eza
+            sudo apt-get install -yq zsh eza fd-find
           fi
 
       - name: Syntax

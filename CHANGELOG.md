@@ -16,6 +16,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `ZKIT_HIDE=(.git node_modules '*.log')` leaves matching names
   out of `zls`. Hidden entries get no number, so numbered
   commands never reach them.
+- `zcd NAME`, when builtin `cd` cannot enter NAME, finds a
+  folder named NAME or a file named NAME (then its folder)
+  under the current folder and in recent zoxide folders. One
+  match is entered; fzf picks among several.
 
 ## [0.1.0] - 2026-09-29
 

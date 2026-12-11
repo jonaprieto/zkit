@@ -127,8 +127,9 @@ being refreshed, <code>…</code> one not measured yet.</p>
 <span class="p">$</span> brew install zkit
 <span class="p">$</span> echo 'source $(brew --prefix)/share/zkit/zkit.zsh' &gt;&gt; ~/.zshrc</pre>
 </div>
-<p>Or clone the repo and <code>source path/to/zkit/zkit.zsh</code>. Needs zsh and
-<a href="https://github.com/eza-community/eza">eza</a>.</p>
+<p>Or clone the repo and <code>source path/to/zkit/zkit.zsh</code>. Needs zsh,
+<a href="https://github.com/eza-community/eza">eza</a> and
+<a href="https://github.com/sharkdp/fd">fd</a>; fzf and zoxide are used when installed.</p>
 
 <h2 id="commands">commands</h2>
 <div class="cmds">
@@ -139,6 +140,7 @@ being refreshed, <code>…</code> one not measured yet.</p>
   <div><code>zls -r</code><span>re-measure folder sizes now and wait</span></div>
   <span class="grp">// act on the numbers</span>
   <div><code>zcd N</code><span>cd into the numbered folder; anything else goes to plain cd</span></div>
+  <div><code>zcd NAME</code><span>when plain cd fails, cd to the folder named NAME or holding a file NAME, nearby or recent; fzf picks among several</span></div>
   <div><code>zrm [FLAGS] N...</code><span>confirm, then trash (no flags) or rm FLAGS the entries</span></div>
   <span class="grp">// git, per numbered repo or --all</span>
   <div><code>zupdate N...|--all|.</code><span>git pull --ff-only (or your flags), one line per repo</span></div>

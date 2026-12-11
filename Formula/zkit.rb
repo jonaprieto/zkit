@@ -7,6 +7,7 @@ class Zkit < Formula
   head "https://github.com/jonaprieto/zkit.git", branch: "main"
 
   depends_on "eza"
+  depends_on "fd"
 
   def install
     pkgshare.install "zkit.zsh", "functions"
@@ -16,9 +17,9 @@ class Zkit < Formula
     <<~EOS
       Add to ~/.zshrc:
         source #{opt_pkgshare}/zkit.zsh
-      To also use the plain names (ls, rm, update, tags),
+      To also use the plain names (ls, rm, update, tags, cd),
       put this line before it:
-        ZKIT_OVERRIDE=(ls rm update tags)
+        ZKIT_OVERRIDE=(ls rm update tags cd)
     EOS
   end
 

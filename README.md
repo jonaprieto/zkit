@@ -29,8 +29,13 @@ brew install zkit
 echo 'source $(brew --prefix)/share/zkit/zkit.zsh' >> ~/.zshrc
 ```
 
-Or clone the repo and `source path/to/zkit/zkit.zsh`. Needs zsh
-and [eza](https://github.com/eza-community/eza).
+Or clone the repo and `source path/to/zkit/zkit.zsh`. Needs zsh,
+[eza](https://github.com/eza-community/eza) and
+[fd](https://github.com/sharkdp/fd). `zcd NAME` also uses
+[fzf](https://github.com/junegunn/fzf) to choose among several
+matches and [zoxide](https://github.com/ajeetdsouza/zoxide) for
+recent folders, when they are installed; `eval "$(zoxide init zsh
+--no-cmd)"` makes zoxide record visits without adding commands.
 
 ## Commands
 
@@ -44,6 +49,7 @@ and [eza](https://github.com/eza-community/eza).
 | `zupdate N...\|--all\|. [FLAGS]` | `git pull --ff-only` (or your flags) in the numbered repos, or `.` for the one you are in |
 | `ztags N...\|--all\|. [-a]` | fetch and list tags, newest first, with the branches containing them |
 | `zcd N` | cd into the numbered directory; anything else goes to plain `cd` |
+| `zcd NAME` | when plain `cd` cannot enter NAME, cd to the folder named NAME, or holding a file named NAME, under the current folder or in a recent one; fzf picks among several |
 
 A size marked `~` is the last known one and is being refreshed;
 `…` means not measured yet, `?` unreadable.

@@ -44,3 +44,54 @@ out=$(
   print -r -- ${#dirstack}
 )
 check "zcd N pushes with autopushd" "$out" 1
+
+# zcd NAME: search when builtin cd cannot enter NAME
+mkdir -p $T/w/proj/deep $T/w/proj/src $T/w/other/src $T/w/deeper \
+  $T/recent1/target-dir $T/recent2/sub $T/recent3
+print x > $T/w/proj/deep/notes.txt
+print x > $T/recent2/sub/config.yml
+zoxide() { print -rl -- $T/recent1 $T/recent2 $T/recent3 $T/gone }
+
+cd $T/w
+run zcd deep
+check "exact folder name beats partial" "$RC:$PWD" "0:$T/w/proj/deep"
+
+cd $T/w
+run zcd NOTES.TXT
+check "file: enters its folder, case ignored" "$RC:$PWD" "0:$T/w/proj/deep"
+
+cd $T/w
+run zcd target-dir
+check "folder inside a recent folder" "$RC:$PWD" "0:$T/recent1/target-dir"
+
+cd $T/w
+run zcd config.yml
+check "file inside a recent folder" "$RC:$PWD" "0:$T/recent2/sub"
+
+cd $T/w
+run zcd recent3
+check "recent folder by name" "$RC:$PWD" "0:$T/recent3"
+
+cd $T/w
+run zcd targ
+check "partial name when no exact one" "$RC:$PWD" "0:$T/recent1/target-dir"
+
+cd $T/w
+fzf() { cat > $T/.fzf; tail -1 $T/.fzf }
+run zcd src
+check "ambiguous: fzf gets every match" \
+  "$(cat $T/.fzf)" "$T/w/other/src"$'\n'"$T/w/proj/src"
+check "ambiguous: enters the pick" "$RC:$PWD" "0:$T/w/proj/src"
+
+cd $T/w
+fzf() { cat >/dev/null; return 130 }
+run zcd src
+check "fzf cancelled: rc 1, stays" "$RC:$PWD" "1:$T/w"
+unfunction fzf
+
+run zcd nope
+check "no match: rc 1, stays" "$RC:$PWD:$ERR" \
+  "1:$T/w:zcd: nothing named nope here or in recent folders"
+
+run zcd other
+check "existing name goes to plain cd" "$RC:$PWD" "0:$T/w/other"
