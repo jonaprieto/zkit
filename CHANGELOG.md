@@ -21,6 +21,11 @@ versions follow [Semantic Versioning](https://semver.org/).
   under the current folder and in recent zoxide folders. One
   match is entered; fzf picks among several.
 
+### Fixed
+
+- Open shells keep finding zkit commands after `brew upgrade`
+  replaces the versioned install folder.
+
 ## [0.1.0] - 2026-09-29
 
 ### Added

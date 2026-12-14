@@ -6,7 +6,7 @@
 # interactive command lines, never to scripts.
 
 0=${(%):-%N}
-typeset -g ZKIT_DIR=${0:A:h}
+typeset -g ZKIT_DIR=${0:a:h}
 fpath=($ZKIT_DIR/functions $fpath)
 autoload -Uz $ZKIT_DIR/functions/*(N.:t)
 
